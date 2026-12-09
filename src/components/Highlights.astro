@@ -1,0 +1,35 @@
+---
+// "At a glance": the key numbers in one row, each linking to its section.
+// Items come from `highlights` in content/site.yaml. An item with `requires`
+// only shows when that switch is true (e.g. the T2 retrieval figure).
+import { site } from '../lib/content.js';
+
+interface Props {
+  class?: string;
+}
+const { class: className } = Astro.props;
+
+const lookup = (path) => path.split('.').reduce((value, key) => value?.[key], site);
+const items = site.highlights.filter((item) => !item.requires || lookup(item.requires) === true);
+---
+
+<ul
+  class:list={[
+    'glance grid gap-x-6 gap-y-6',
+    items.length % 3 === 0 ? 'sm:grid-cols-3' : 'sm:grid-cols-2',
+    className,
+  ]}
+  aria-label="At a glance"
+>
+  {
+    items.map((item) => (
+      <li>
+        <a href={item.href}>
+          <span class="glance-value metric">{item.value}</span>
+          <span class="glance-label">{item.label}</span>
+          <span class="glance-context">{item.context}</span>
+        </a>
+      </li>
+    ))
+  }
+</ul>

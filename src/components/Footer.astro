@@ -1,0 +1,23 @@
+---
+import Email from './Email.astro';
+import { site, url, cvExists } from '../lib/content.js';
+
+const { links } = site;
+const updated = new Date().toLocaleDateString('en-GB', {
+  day: 'numeric',
+  month: 'long',
+  year: 'numeric',
+});
+---
+
+<footer id="contact" class="no-print mt-24 border-t border-line py-10 text-[0.95rem] text-muted">
+  <ul class="flex flex-wrap gap-x-6 gap-y-1 [&_a]:inline-block [&_a]:py-1">
+    <li><Email user={links.email.user} domain={links.email.domain} /></li>
+    <li><a href={links.github}>GitHub</a></li>
+    <li><a href={links.linkedin}>LinkedIn</a></li>
+    {cvExists() && <li><a href={url(links.cv)}>CV (PDF)</a></li>}
+    {links.scholar && <li><a href={links.scholar}>Google Scholar</a></li>}
+  </ul>
+  <p class="mt-4 text-sm">Last updated {updated}</p>
+  <p class="mt-1 text-sm">Built with help from Claude</p>
+</footer>

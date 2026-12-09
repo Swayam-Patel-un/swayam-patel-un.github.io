@@ -1,0 +1,504 @@
+@import "tailwindcss";
+@import "@fontsource-variable/source-sans-3";
+@import "@fontsource-variable/source-serif-4/opsz.css";
+
+/* ── Colour tokens ───────────────────────────────────────────────────────────
+   Two cool colours (navy/ink and sky blue) plus one warm hint (orange). Orange
+   is kept for a few "live" details only: the status dot, the waveform's merger,
+   the active menu line, the numbers strip and the CV button.
+   Light ("paper & ink") is the default. Dark ("deep navy") applies when the
+   visitor's system is dark (unless they picked light with the toggle), or when
+   they picked dark. Every colour on the site comes from these tokens. */
+:root {
+  color-scheme: light;
+  --bg: #f7f9fc;
+  --bg-top: #e9f0fb;
+  --bg-bottom: #f7f9fc;
+  --surface: #ffffff;
+  --fg: #0f1b33;
+  --muted: #4a5873;
+  --line: #dbe3ef;
+  --accent: #1d4ed8;
+  --warm: #c2410c;
+  --on-warm: #ffffff;
+  --glow-cool: rgb(59 130 246 / 0.16);
+  --glow-warm: rgb(249 115 22 / 0.09);
+  --grain-opacity: 0.035;
+  --todo-fg: #7a4d00;
+  --todo-bg: #fff6d6;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #0b1324;
+    --bg-top: #13254a;
+    --bg-bottom: #070c18;
+    --surface: rgb(255 255 255 / 0.035);
+    --fg: #e6edf7;
+    --muted: #9aa8c2;
+    --line: #22304d;
+    --accent: #7cb3ff;
+    --warm: #fb923c;
+    --on-warm: #0b1324;
+    --glow-cool: rgb(37 99 235 / 0.24);
+    --glow-warm: rgb(251 146 60 / 0.08);
+    --grain-opacity: 0.05;
+    --todo-fg: #f2c46d;
+    --todo-bg: #2a2110;
+  }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0b1324;
+  --bg-top: #13254a;
+  --bg-bottom: #070c18;
+  --surface: rgb(255 255 255 / 0.035);
+  --fg: #e6edf7;
+  --muted: #9aa8c2;
+  --line: #22304d;
+  --accent: #7cb3ff;
+  --warm: #fb923c;
+  --on-warm: #0b1324;
+  --glow-cool: rgb(37 99 235 / 0.24);
+  --glow-warm: rgb(251 146 60 / 0.08);
+  --grain-opacity: 0.05;
+  --todo-fg: #f2c46d;
+  --todo-bg: #2a2110;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-warm: var(--warm);
+  --font-sans: "Source Sans 3 Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-serif: "Source Serif 4 Variable", ui-serif, Georgia, "Times New Roman", serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+/* ── Base ─────────────────────────────────────────────────────────────────── */
+@layer base {
+  /* The page background: navy (or paper) at the top fading darker down the
+     page, a cool blue glow top-left and a faint warm glow top-right. */
+  html {
+    min-height: 100%;
+    background-color: var(--bg);
+    background-image:
+      radial-gradient(70rem 40rem at 0% -10%, var(--glow-cool), transparent 65%),
+      radial-gradient(50rem 30rem at 100% -5%, var(--glow-warm), transparent 60%),
+      linear-gradient(180deg, var(--bg-top) 0, var(--bg) 38rem, var(--bg-bottom) 100%);
+    background-repeat: no-repeat;
+    color: var(--fg);
+  }
+
+  body {
+    font-size: 1.125rem; /* 18px */
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* Very faint film grain over the background. It stops the gradient showing
+     visible bands, and sits behind all content. */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    opacity: var(--grain-opacity);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  a {
+    color: var(--accent);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+  }
+
+  a:hover {
+    text-decoration-thickness: 2px;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+    border-radius: 3px;
+  }
+
+  ::selection {
+    background: color-mix(in srgb, var(--accent) 28%, transparent);
+  }
+
+  [id] {
+    scroll-margin-top: 1.5rem;
+  }
+}
+
+/* ── Motion: gentle, and only for visitors who haven't turned motion off ──── */
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  /* Smooth fade between pages; the research title glides into place. */
+  @view-transition {
+    navigation: auto;
+  }
+
+  /* The hero waveform draws itself once, left to right. */
+  .waveform-reveal {
+    animation: waveform-reveal 1.6s cubic-bezier(0.33, 0.6, 0.2, 1) 0.15s both;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    transition: none !important;
+  }
+}
+
+@keyframes waveform-reveal {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+::view-transition-group(research-title) {
+  animation-duration: 0.45s;
+  animation-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+/* ── Small shared pieces ──────────────────────────────────────────────────── */
+@layer components {
+  .section-title {
+    margin-bottom: 1.25rem;
+    font-size: 0.8125rem;
+    font-weight: 650;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 0.3rem 0.9rem;
+    font-size: 0.95rem;
+    color: var(--fg);
+    text-decoration: none;
+    transition: border-color 0.15s, color 0.15s, filter 0.15s;
+  }
+
+  .pill:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  /* The one warm, filled button: the CV. */
+  .pill-primary,
+  .pill-primary:hover {
+    border-color: var(--warm);
+    background: var(--warm);
+    font-weight: 600;
+    color: var(--on-warm);
+  }
+
+  .pill-primary:hover {
+    filter: brightness(1.08);
+  }
+
+  /* Results numbers, set like a results table: serif, even-width digits. */
+  .metric {
+    font-family: var(--font-serif);
+    font-weight: 600;
+    font-variant-numeric: lining-nums tabular-nums;
+    letter-spacing: -0.01em;
+  }
+
+  /* "At a glance" strip under the intro. */
+  .glance a {
+    position: relative;
+    display: block;
+    border-top: 1px solid var(--line);
+    padding-top: 0.85rem;
+    color: var(--fg);
+    text-decoration: none;
+  }
+
+  .glance a::before {
+    content: "";
+    position: absolute;
+    top: -1px;
+    left: 0;
+    width: 1.75rem;
+    height: 2px;
+    background: var(--warm);
+  }
+
+  .glance-value {
+    display: block;
+    font-size: 1.65rem;
+    line-height: 1.15;
+    transition: color 0.15s;
+  }
+
+  .glance a:hover .glance-value {
+    color: var(--accent);
+  }
+
+  .glance-label {
+    display: block;
+    margin-top: 0.35rem;
+    font-size: 0.95rem;
+    line-height: 1.35;
+  }
+
+  .glance-context {
+    display: block;
+    margin-top: 0.15rem;
+    font-size: 0.8rem;
+    color: var(--muted);
+  }
+
+  /* Method / tool chips. */
+  .tag {
+    display: inline-flex;
+    align-items: center;
+    border-radius: 999px;
+    padding: 0.15rem 0.7rem;
+    background: color-mix(in srgb, var(--accent) 11%, transparent);
+    font-size: 0.8rem;
+    font-weight: 600;
+    line-height: 1.4;
+    color: var(--accent);
+  }
+
+  .badge {
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 0 0.55rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--muted);
+  }
+
+  /* Whole card is clickable: the title link stretches over it. */
+  .card-link::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 1rem;
+  }
+
+  .card-link:focus-visible {
+    outline: none;
+  }
+
+  .card:has(.card-link:focus-visible) {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+  }
+
+  /* Date column + content, for talks, education and honours. */
+  .row {
+    display: grid;
+    gap: 0.15rem;
+  }
+
+  .row-date {
+    padding-top: 0.3rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  @media (min-width: 40rem) {
+    .row {
+      grid-template-columns: 7.5rem minmax(0, 1fr);
+      gap: 1.5rem;
+    }
+  }
+
+  /* Vertical in-page menu (home sections, research "On this page"). */
+  .sidenav ul {
+    display: grid;
+    width: max-content;
+  }
+
+  .sidenav a {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.5rem 0;
+    color: var(--muted);
+    text-decoration: none;
+  }
+
+  .sidenav-line {
+    display: block;
+    height: 1px;
+    width: 2rem;
+    background: currentColor;
+    transition: width 0.2s ease, background-color 0.2s ease;
+  }
+
+  .sidenav-label {
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
+  .sidenav a:hover,
+  .sidenav a[aria-current] {
+    color: var(--fg);
+  }
+
+  .sidenav a:hover .sidenav-line,
+  .sidenav a[aria-current] .sidenav-line {
+    width: 4rem;
+  }
+
+  .sidenav a[aria-current] .sidenav-line {
+    height: 2px;
+    background: var(--warm);
+  }
+
+  /* Notes for Swayam. Only rendered by `npm run dev`; builds leave them out. */
+  .todo {
+    display: block;
+    margin: 0.75rem 0;
+    border: 1px dashed currentColor;
+    border-radius: 6px;
+    padding: 0.45rem 0.7rem;
+    background: var(--todo-bg);
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    color: var(--todo-fg);
+  }
+
+  /* Long-form text on the research page. */
+  .prose {
+    max-width: 68ch;
+  }
+
+  .prose > :first-child {
+    margin-top: 0;
+  }
+
+  .prose h2 {
+    margin: 2.75rem 0 0.75rem;
+    font-family: var(--font-serif);
+    font-size: 1.55rem;
+    font-weight: 600;
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+  }
+
+  .prose h3 {
+    margin: 1.75rem 0 0.5rem;
+    font-family: var(--font-serif);
+    font-size: 1.2rem;
+    font-weight: 600;
+  }
+
+  .prose p,
+  .prose ul,
+  .prose ol {
+    margin: 0 0 1rem;
+  }
+
+  .prose ul {
+    list-style: disc;
+    padding-left: 1.25rem;
+  }
+
+  .prose ol {
+    list-style: decimal;
+    padding-left: 1.25rem;
+  }
+
+  .prose li {
+    margin: 0.25rem 0;
+  }
+
+  .prose strong {
+    font-weight: 650;
+  }
+
+  .prose code {
+    font-family: var(--font-mono);
+    font-size: 0.9em;
+  }
+
+  .prose .katex-display {
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding: 0.25rem 0;
+  }
+}
+
+/* ── Print (mainly for the research page) ─────────────────────────────────── */
+@media print {
+  :root {
+    color-scheme: light !important;
+    --bg: #fff !important;
+    --surface: #fff !important;
+    --fg: #000 !important;
+    --muted: #333 !important;
+    --line: #999 !important;
+    --accent: #000 !important;
+    --warm: #000 !important;
+  }
+
+  html {
+    background: #fff !important;
+  }
+
+  body {
+    font-size: 11pt;
+  }
+
+  body::before,
+  .no-print {
+    display: none !important;
+  }
+
+  .waveform-reveal {
+    animation: none !important;
+  }
+
+  .prose a[href^="http"]::after {
+    content: " (" attr(href) ")";
+    font-size: 0.85em;
+    word-break: break-all;
+  }
+
+  figure,
+  .card {
+    break-inside: avoid;
+  }
+
+  h2,
+  h3 {
+    break-after: avoid;
+  }
+}

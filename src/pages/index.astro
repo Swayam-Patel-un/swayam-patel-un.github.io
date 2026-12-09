@@ -1,0 +1,174 @@
+---
+import Base from '../layouts/Base.astro';
+import Section from '../components/Section.astro';
+import Card from '../components/Card.astro';
+import Waveform from '../components/Waveform.astro';
+import SideNav from '../components/SideNav.astro';
+import ProfileLinks from '../components/ProfileLinks.astro';
+import ThemeToggle from '../components/ThemeToggle.astro';
+import Footer from '../components/Footer.astro';
+import Todo from '../components/Todo.astro';
+import Highlights from '../components/Highlights.astro';
+import { site, url, cvExists } from '../lib/content.js';
+
+const { person, research, industry, projects, moreProjects, talks, education, honours, roles } = site;
+
+const sections = [
+  { id: 'research', label: 'Research' },
+  { id: 'work', label: 'Work' },
+  { id: 'projects', label: 'Projects' },
+  { id: 'talks', label: 'Talks' },
+  { id: 'education', label: 'Education' },
+];
+---
+
+<Base>
+  <div class="lg:flex lg:justify-between lg:gap-12">
+    <!-- Left: who I am. Stays in place on desktop while the right side scrolls. -->
+    <header
+      class="relative pt-14 sm:pt-20 lg:sticky lg:top-0 lg:flex lg:max-h-screen lg:w-[40%] lg:flex-col lg:justify-between lg:overflow-y-auto lg:py-16"
+    >
+      <div class="absolute top-5 right-0 sm:top-8 lg:top-[4.6rem] lg:right-2"><ThemeToggle /></div>
+      <div>
+        <h1 class="font-serif text-[2.6rem] leading-none font-semibold tracking-tight sm:text-[3.4rem]">
+          {person.name}
+        </h1>
+        <p class="mt-4 max-w-md text-lg leading-snug font-medium sm:text-xl">{person.headline}</p>
+        <p class="mt-4 flex max-w-md items-baseline gap-2 text-[0.95rem] text-muted">
+          <span class="text-warm" aria-hidden="true">●</span>
+          <span>{person.status}</span>
+        </p>
+        <Waveform id="hero-wave" class="mt-8 max-w-sm" />
+        <SideNav class="mt-10 hidden lg:block" label="Sections" items={sections} />
+      </div>
+      <div class="mt-8">
+        <ProfileLinks />
+        {!cvExists() && <Todo text="TODO: add your CV as public/cv.pdf. The CV links appear by themselves once it exists." />}
+      </div>
+    </header>
+
+    <!-- Right: the work. -->
+    <main id="main" class="pt-12 lg:w-[54%] lg:py-16">
+      <section aria-label="About" class="max-w-[68ch]">
+        <p>{person.summary}</p>
+      </section>
+
+      <Highlights class="mt-10" />
+
+      <!-- 1. Research -->
+      <Section id="research" title="Research">
+        <Card
+          featured
+          transitionName="research-title"
+          title={research.title}
+          href={url('research/')}
+          meta={research.meta}
+          byline={research.guide}
+          summary={research.summary}
+          result={research.result}
+          status={research.status}
+          tags={research.tags}
+          cta={{ label: research.cta, href: url('research/') }}
+        />
+      </Section>
+
+      <!-- 2. Work -->
+      <Section id="work" title="Work">
+        <Card
+          title={industry.title}
+          meta={`${industry.role} · ${industry.org}, ${industry.place} · ${industry.dates}`}
+          summary={industry.summary}
+          result={industry.result}
+          points={industry.points}
+          tags={industry.tags}
+        />
+      </Section>
+
+      <!-- 3. Selected projects -->
+      <Section id="projects" title="Selected projects">
+        <div class="space-y-5">
+          {
+            projects.map((project) => (
+              <Card
+                featured={project.featured}
+                transitionName={`project-${project.slug}`}
+                title={project.title}
+                href={url(`projects/${project.slug}/`)}
+                meta={project.date}
+                summary={project.summary}
+                result={project.result}
+                tags={project.tags}
+                team={project.team}
+                teamNote={project.teamNote}
+                cta={{ label: 'Details and code →', href: url(`projects/${project.slug}/`) }}
+              />
+            ))
+          }
+        </div>
+        <p class="mt-6 text-[0.95rem]"><a href={moreProjects.href}>{moreProjects.label} →</a></p>
+      </Section>
+
+      <!-- 4. Talks -->
+      <Section id="talks" title="Talks">
+        <ul class="space-y-6">
+          {
+            talks.map((talk) => (
+              <li class="row">
+                <p class="row-date">{talk.date}</p>
+                <div>
+                  <p>
+                    <span class="font-semibold">{talk.kind}:</span> {talk.title}
+                  </p>
+                  <p class="mt-1 text-[0.95rem] text-muted">
+                    <a href={talk.href}>{talk.event}</a>, {talk.place}
+                  </p>
+                </div>
+              </li>
+            ))
+          }
+        </ul>
+      </Section>
+
+      <!-- 5. Education -->
+      <Section id="education" title="Education">
+        <div class="row">
+          <p class="row-date">{education.dates}</p>
+          <div>
+            <h3 class="font-serif text-[1.2rem] font-semibold">{education.school}</h3>
+            <p class="mt-1">{education.degree} · {education.grade}</p>
+            <p class="mt-2 text-[0.95rem] text-muted">Relevant coursework: {education.coursework}</p>
+          </div>
+        </div>
+      </Section>
+
+      <!-- 6. Honours and roles -->
+      <Section id="honours" title="Honours and roles">
+        <ul class="space-y-3">
+          {
+            honours.map((honour) => (
+              <li class="row">
+                <p class="row-date">{honour.year}</p>
+                <p>
+                  {honour.name} <span class="text-muted">· {honour.detail}</span>
+                </p>
+              </li>
+            ))
+          }
+          {
+            roles.map((role) => (
+              <li class="row">
+                <p class="row-date">{role.dates}</p>
+                <p>
+                  {role.title}, {role.org}
+                  {role.note && <span class="block text-[0.95rem] text-muted">{role.note}</span>}
+                </p>
+              </li>
+            ))
+          }
+        </ul>
+      </Section>
+
+      <Footer />
+    </main>
+  </div>
+</Base>

@@ -1,0 +1,207 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# All copy for the home page and the project pages. Edit text here; you never
+# need to touch the code.
+#
+#   • Only facts that are on the CV (checked against the 1 Dec 2026 version).
+#   • A value that starts with "TODO" shows as an amber note in `npm run dev`
+#     and is left out of `npm run build`.
+#   • An empty value ("") hides that item.
+#   • ">-" starts a multi-line paragraph; line breaks inside it are ignored.
+# ─────────────────────────────────────────────────────────────────────────────
+
+meta:
+  title: "Swayam Patel · ML for scientific systems"
+  description: >-
+    Swayam Patel is an Engineering Physics graduate from IIT Bombay who builds
+    deep learning surrogates for binary neutron star gravitational waveforms,
+    and retrieval (RAG) systems for financial documents.
+
+person:
+  name: "Swayam Patel"
+  fullName: "Swayam Saroj Patel"
+  # The one-line summary under the name: the first thing a reader sees.
+  headline: "Engineering Physics graduate from IIT Bombay. I do ML research on neural surrogates for gravitational waveforms, and now build reliable LLM retrieval systems at work."
+  summary: >-
+    I came to machine learning through physics, with a BTech in Engineering
+    Physics and a Minor in Artificial Intelligence & Data Science from IIT Bombay.
+    I work out why a model fails on structured scientific or real-world data,
+    fix it, and show the difference with numbers.
+  status: "Analyst at FN Mathlogic · Applying to ML research master's programmes for Fall 2027."
+
+links:
+  cv: "cv.pdf" # Put the PDF at public/cv.pdf. The CV links appear once it exists.
+  github: "https://github.com/Swayam-Patel-un"
+  linkedin: "https://www.linkedin.com/in/swayam-patel-un/"
+  email: # Stored in two parts so scrapers can't read it straight off the page.
+    user: "swayamp765"
+    domain: "gmail.com"
+  scholar: "" # T10: Google Scholar or ORCID URL, only if one exists.
+
+# ── At a glance: the strip of key numbers under the intro ───────────────────
+# Each item links to its section. Same facts as the cards below.
+highlights:
+  - value: "0.05 → 0.70+"
+    label: "Waveform overlap"
+    context: "BNS surrogates · thesis"
+    href: "#research"
+  - value: "3–6×"
+    label: "Kernel speedups"
+    context: "DL framework from scratch"
+    href: "#projects"
+  - value: "0.1618"
+    label: "BLEU-4 on RSICD"
+    context: "Image captioning"
+    href: "#projects"
+
+# ── 1. Research (the most important block on the page) ──────────────────────
+research:
+  title: "Machine Learning for Binary Neutron Star Gravitational Waveforms"
+  meta: "Bachelor's thesis project · Jan 2026 – present"
+  guide: "Guide: Prof. Rahul Kashyap, Dept. of Physics, IIT Bombay"
+  summary: >-
+    I built a pipeline from raw HDF5 files to mathematically decomposed
+    waveforms, and compared several deep learning surrogates, including neural
+    operators (FNO and DeepONet). I identified phase dephasing as the main
+    bottleneck, adapted dual time grids and Fourier positional encodings from
+    the literature, and tuned the models with Optuna.
+  result:
+    value: "0.05 → over 0.70"
+    label: "waveform overlap (1.0 is a perfect match)"
+  tags: ["FNO", "DeepONet", "Optuna"]
+  status: "Manuscript in preparation"
+  cta: "Read the research overview →"
+
+# ── 2. Work ──────────────────────────────────────────────────────────────────
+industry:
+  title: "Retrieval pipeline for financial metrics in annual reports"
+  role: "Analyst"
+  org: "FN Mathlogic"
+  place: "Bangalore"
+  dates: "Jul 2026 – present"
+  # T2: no retrieval figures on the public site. If FN Mathlogic later clears
+  # one, add a `result:` (value + label) here, as on the project entries.
+  summary: >-
+    I am building a RAG pipeline that extracts financial metrics from parsed
+    annual reports for a credit rating agency. It handles duplicate names and
+    broken tables, and substantially improved metric retrieval over a PDF-to-LLM
+    baseline.
+  points:
+    - "Chunking and indexing of parsed document maps, with concept atomization of each chunk."
+    - "Hybrid retrieval: embedding-based semantic search combined with lexical search and multi-hop retrieval."
+    - "Also: a credit-risk modelling capstone on mock bureau data during training, and AI-assistant training material used to train staff at a fintech lending client."
+  tags: ["RAG", "Hybrid retrieval"]
+
+# ── 3. Selected projects (in this order) ────────────────────────────────────
+# Each card opens its own page at /projects/<slug>/ (summary, details, result,
+# tags), which then links to the code on GitHub.
+projects:
+  - slug: "dl-framework"
+    title: "Deep learning framework from scratch"
+    date: "Jan 2026"
+    featured: true # The strongest proof of low-level engineering.
+    team: true
+    teamNote: "TODO(T6): team size and your role on this project."
+    summary: >-
+      Tensors, autodiff, CNN layers, SGD/Adam and cross-entropy, written without
+      PyTorch or TensorFlow. C++/OpenMP convolution and matmul kernels; training
+      on up to 60,000 images.
+    points:
+      - "Tensors, autodiff, CNN layers, SGD/Adam and cross-entropy loss, built without PyTorch or TensorFlow."
+      - "Convolution and matmul kernels written in C++ with OpenMP, giving 3–6× speedups."
+      - "Dataset caching and preprocessing for end-to-end training on up to 60,000 images."
+    result:
+      value: "3–6×"
+      label: "speedups from the C++/OpenMP kernels"
+    tags: ["C++", "OpenMP", "Python"]
+    repo: "https://github.com/dattaraj369/GNR638_Group31_A1/tree/main/Assignment%201"
+
+  - slug: "mcq-solver"
+    title: "Multimodal MCQ solver"
+    date: "Apr 2026"
+    team: true
+    teamNote: "TODO(T6): team size and your role on this project."
+    summary: >-
+      An offline solver in which Qwen2-VL-7B-Instruct reads image-based
+      multiple-choice questions and works through them with chain-of-thought
+      prompting. Uses memory-aware image resolution scaling and Flash Attention 2.
+    points:
+      - "Qwen2-VL-7B-Instruct reads image-based multiple-choice questions natively, fully offline."
+      - "Chain-of-thought prompting evaluates the options step by step, with formula references."
+      - "Memory-aware image resolution scaling and Flash Attention 2 keep inference memory-efficient."
+    tags: ["Qwen2-VL-7B-Instruct", "Chain-of-thought", "Flash Attention 2"]
+    repo: "https://github.com/Swayam-Patel-un/GNR638_Group31_Project"
+
+  - slug: "image-captioning"
+    title: "Image caption generation on RSICD"
+    date: "Aug 2025"
+    summary: >-
+      CNN-LSTM and Transformer captioning models. Feature caching cut processing
+      for 8K images to 99 s. Error analysis found a 16.22% out-of-vocabulary rate
+      and a caption-length mismatch.
+    points:
+      - "CNN-LSTM and Transformer captioning models, reaching BLEU-4 of 0.1618 on RSICD."
+      - "A feature-caching pipeline that cut processing of 8K images to 99 seconds."
+      - "Error analysis across data slices, which found a 16.22% out-of-vocabulary rate and caption-length mismatch trends."
+    result:
+      value: "0.1618"
+      label: "BLEU-4 on RSICD"
+    tags: ["CNN-LSTM", "Transformer", "Error analysis"]
+    repo: "https://github.com/Swayam-Patel-un/Image-Caption-Generation"
+
+  - slug: "dark-energy-mcmc"
+    title: "Bayesian constraints on dark energy models"
+    date: "Dec 2023"
+    summary: >-
+      Constrained the ΛCDM and XCDM models with Hubble parameter H(z) and BAO
+      data, using emcee MCMC and χ² minimisation.
+    points:
+      - "Constrained ΛCDM and XCDM parameters from Hubble parameter H(z) and BAO data."
+      - "MCMC sampling with emcee and χ² minimisation, with parameter errors of 1.27–5.81%."
+    result:
+      value: "1.27–5.81%"
+      label: "parameter errors"
+    tags: ["MCMC", "emcee", "Cosmology"]
+    repo: "https://github.com/Swayam-Patel-un/Optimal-Parameter-Constraints-on-Dark-Energy-Models"
+
+moreProjects:
+  label: "More projects on GitHub"
+  href: "https://github.com/Swayam-Patel-un"
+
+# ── 4. Talks ─────────────────────────────────────────────────────────────────
+talks:
+  - kind: "Talk"
+    title: "RNN, CNN and PINN methods for gravitational-wave signals"
+    event: "AI/ML for Gravitational Wave Astronomy workshop"
+    place: "IIT Madras"
+    date: "Feb 2026"
+    href: "https://sites.google.com/physics.iitm.ac.in/ai-ml-gwa"
+
+# ── 5. Education ─────────────────────────────────────────────────────────────
+education:
+  school: "IIT Bombay"
+  degree: "BTech in Engineering Physics, with a Minor in Artificial Intelligence & Data Science"
+  dates: "2022 – 2026"
+  grade: "CPI 8.35/10"
+  coursework: "Advanced Machine Learning, Probability, Statistical Physics, Numerical Analysis, ODEs"
+
+# ── 6. Honours and roles ─────────────────────────────────────────────────────
+honours:
+  - name: "Indian National Physics Olympiad (INPhO)"
+    detail: "Top 300 in India"
+    year: "2022"
+  - name: "National Standard Examination in Physics (NSEP)"
+    detail: "Top 25 in Maharashtra"
+    year: "2022"
+  - name: "Indian National Astronomy Olympiad (INAO)"
+    detail: "Top 500 in India"
+    year: "2021, 2022"
+
+roles:
+  - title: "Media Secretary"
+    org: "Physics Department Council, IIT Bombay"
+    dates: "2024–25"
+    note: "Ran outreach for events reaching 500+ students."
+  - title: "Editorial Member"
+    org: "Physics Department Editorial Team, IIT Bombay"
+    dates: "2024–25"
+    note: "Wrote newsletter articles and the freshers' booklet."

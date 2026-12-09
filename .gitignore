@@ -22,3 +22,11 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+*.md
+
+# Astro
+.astro/
+
+# Private briefs stay out of git; the site's own Markdown is tracked.
+!README.md
+!content/*.md

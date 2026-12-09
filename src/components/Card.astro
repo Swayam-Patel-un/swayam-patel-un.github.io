@@ -1,0 +1,151 @@
+---
+import Todo from './Todo.astro';
+import { isTodo } from '../lib/content.js';
+
+interface Props {
+  title: string;
+  href?: string; // the whole card links here
+  external?: boolean; // shows ↗ after the title
+  meta?: string; // parts separated by " · " never break inside on small screens
+  byline?: string; // one muted line under the title (e.g. the thesis guide)
+  summary?: string;
+  points?: string[];
+  result?: { value: string; label: string };
+  status?: string;
+  tags?: string[];
+  team?: boolean;
+  teamNote?: string;
+  cta?: { label: string; href: string };
+  featured?: boolean;
+  transitionName?: string; // the title glides into the same-named element on the next page
+}
+
+const {
+  title,
+  href,
+  external,
+  meta,
+  byline,
+  summary,
+  points,
+  result,
+  status,
+  tags,
+  team,
+  teamNote,
+  cta,
+  featured,
+  transitionName,
+} = Astro.props;
+const titleStyle = transitionName ? `view-transition-name: ${transitionName}` : undefined;
+---
+
+<article
+  class:list={[
+    'card relative rounded-2xl border bg-surface p-5 transition-colors sm:p-7',
+    featured ? 'border-accent/45 hover:border-accent' : 'border-line hover:border-muted/50',
+  ]}
+>
+  {
+    (meta || team) && (
+      <p class="mb-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted">
+        {
+          meta && (
+            <span>
+              {meta.split(' · ').map((part, i) => (
+                <>
+                  {i > 0 && ' · '}
+                  <span class="inline-block">{part}</span>
+                </>
+              ))}
+            </span>
+          )
+        }
+        {team && <span class="badge">Team project</span>}
+      </p>
+    )
+  }
+
+  <h3
+    class:list={[
+      'font-serif font-semibold leading-snug tracking-tight text-fg',
+      featured ? 'text-[1.4rem] sm:text-[1.75rem]' : 'text-[1.2rem] sm:text-[1.35rem]',
+    ]}
+  >
+    {
+      href ? (
+        <a href={href} class="card-link text-fg no-underline hover:text-accent">
+          <span class="inline-block" style={titleStyle}>
+            {title}
+          </span>
+          {external && (
+            <span class="ml-1 inline-block text-[0.8em] text-muted" aria-hidden="true">
+              ↗
+            </span>
+          )}
+        </a>
+      ) : (
+        <span class="inline-block" style={titleStyle}>
+          {title}
+        </span>
+      )
+    }
+  </h3>
+
+  {byline && <p class="mt-1.5 text-[0.95rem] text-muted">{byline}</p>}
+
+  {summary && <p class="mt-2.5">{summary}</p>}
+
+  {
+    points && points.length > 0 && (
+      <ul class="mt-3 list-disc space-y-1 pl-5 marker:text-muted">
+        {points.map((point) => (
+          <li>{point}</li>
+        ))}
+      </ul>
+    )
+  }
+
+  {
+    result && (
+      <p class="mt-5 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+        <span class="metric text-2xl text-accent sm:text-[1.75rem]">{result.value}</span>
+        <span class="text-sm text-muted">{result.label}</span>
+      </p>
+    )
+  }
+
+  {
+    status && (
+      <p class="mt-3 text-[0.95rem] text-muted">
+        <span class="mr-1 text-warm" aria-hidden="true">●</span>
+        <span class="font-semibold text-fg">Status:</span> {status}
+      </p>
+    )
+  }
+
+  {
+    tags && tags.length > 0 && (
+      <ul class="mt-5 flex flex-wrap gap-2" aria-label="Methods and tools">
+        {tags.map((tag) => (
+          <li class="tag">{tag}</li>
+        ))}
+      </ul>
+    )
+  }
+
+  {
+    teamNote &&
+      (isTodo(teamNote) ? <Todo text={teamNote} /> : <p class="mt-3 text-sm text-muted">{teamNote}</p>)
+  }
+
+  {
+    cta && (
+      <p class="mt-5 text-[0.95rem]">
+        <a href={cta.href} class="relative z-10">
+          {cta.label}
+        </a>
+      </p>
+    )
+  }
+</article>

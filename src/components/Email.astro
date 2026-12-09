@@ -1,0 +1,30 @@
+---
+// Email link with light protection against scrapers: the address is never
+// written out in the HTML. A tiny script builds the mailto: link in the browser.
+// Without JavaScript, readers see "name [at] gmail [dot] com" instead.
+interface Props {
+  user: string;
+  domain: string;
+  label?: string; // e.g. "Email". Without a label, the address itself is shown.
+  class?: string;
+}
+const { user, domain, label, class: className } = Astro.props;
+const fallback = `${user} [at] ${domain.replace(/\./g, ' [dot] ')}`;
+---
+
+<a
+  class={className}
+  href="#contact"
+  data-email-user={user}
+  data-email-domain={domain}
+  data-email-label={label}><slot /><span data-email-text>{label ?? fallback}</span></a
+>
+
+<script>
+  for (const el of document.querySelectorAll('a[data-email-user]')) {
+    const address = `${el.dataset.emailUser}@${el.dataset.emailDomain}`;
+    el.href = `mailto:${address}`;
+    const text = el.querySelector('[data-email-text]');
+    if (text && !el.dataset.emailLabel) text.textContent = address;
+  }
+</script>

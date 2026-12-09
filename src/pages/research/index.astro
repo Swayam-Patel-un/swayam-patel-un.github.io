@@ -1,0 +1,129 @@
+---
+import 'katex/dist/katex.min.css';
+import Base from '../../layouts/Base.astro';
+import SideNav from '../../components/SideNav.astro';
+import ThemeToggle from '../../components/ThemeToggle.astro';
+import Footer from '../../components/Footer.astro';
+import Todo from '../../components/Todo.astro';
+import { site, url } from '../../lib/content.js';
+import { frontmatter as fm, Content, getHeadings } from '../../../content/research.md';
+
+const toc = getHeadings()
+  .filter((heading) => heading.depth === 2)
+  .map((heading) => ({ id: heading.slug, label: heading.text }));
+const figures = fm.showFigures ? (fm.figures ?? []) : [];
+const extLinks = [
+  fm.preprint && { label: 'Preprint (arXiv)', href: fm.preprint },
+  fm.code && { label: 'Code', href: fm.code },
+].filter(Boolean);
+---
+
+<Base title={`${fm.title} · Swayam Patel`} description={fm.description}>
+  <header class="no-print flex items-center justify-between gap-4 py-6 sm:py-8">
+    <a href={url()} class="font-semibold text-fg no-underline hover:text-accent">
+      <span aria-hidden="true" class="mr-1.5">←</span>{site.person.name}
+    </a>
+    <ThemeToggle />
+  </header>
+
+  <main id="main">
+    <article>
+      <header class="border-b border-line pt-6 pb-10 sm:pt-10 sm:pb-12">
+        <p class="section-title mb-0">{fm.context} · {fm.period}</p>
+        <h1
+          class="mt-4 max-w-4xl font-serif text-[2rem] leading-[1.12] font-semibold tracking-tight sm:text-[2.6rem] lg:text-[3.25rem]"
+          style="view-transition-name: research-title"
+        >
+          {fm.title}
+        </h1>
+        <p class="mt-6 inline-flex items-start gap-2.5 rounded-lg border border-accent/45 px-3.5 py-2 text-[0.95rem]">
+          <span class="mt-2 size-2 shrink-0 rounded-full bg-warm" aria-hidden="true"></span>
+          <span>{fm.status}</span>
+        </p>
+
+        <dl class="mt-8 grid max-w-4xl gap-6 sm:grid-cols-2">
+          <div>
+            <dt class="text-xs font-semibold tracking-[0.12em] text-muted uppercase">Supervisor</dt>
+            <dd class="mt-1">{fm.supervisor}</dd>
+          </div>
+          {
+            fm.coauthor && (
+              <div>
+                <dt class="text-xs font-semibold tracking-[0.12em] text-muted uppercase">Co-author</dt>
+                <dd class="mt-1">{fm.coauthor}</dd>
+              </div>
+            )
+          }
+          <div>
+            <dt class="text-xs font-semibold tracking-[0.12em] text-muted uppercase">Methods</dt>
+            <dd class="mt-2">
+              <ul class="flex flex-wrap gap-2">
+                {fm.tags.map((tag) => <li class="tag">{tag}</li>)}
+              </ul>
+            </dd>
+          </div>
+        </dl>
+
+        {
+          extLinks.length > 0 && (
+            <p class="mt-6 flex flex-wrap gap-2.5">
+              {extLinks.map((link) => (
+                <a class="pill" href={link.href}>
+                  {link.label}
+                </a>
+              ))}
+            </p>
+          )
+        }
+        {!fm.coauthor && <Todo text="TODO(T7): can the co-author be named? If yes, set coauthor in content/research.md." />}
+        {!fm.code && <Todo text="TODO(T12): public code link, if the repo can be public (code in content/research.md)." />}
+      </header>
+
+      <div class="pt-10 lg:grid lg:grid-cols-[13rem_minmax(0,1fr)] lg:gap-16 lg:pt-14">
+        <aside class="no-print hidden lg:block">
+          <div class="sticky top-10">
+            <p class="section-title">On this page</p>
+            <SideNav label="On this page" items={toc} />
+          </div>
+        </aside>
+
+        <div>
+          <div class="prose">
+            <Content />
+          </div>
+
+          {
+            figures.length > 0 && (
+              <section aria-labelledby="figures-title" class="mt-12">
+                <h2 id="figures-title" class="text-[1.375rem] font-semibold">
+                  Figures
+                </h2>
+                {figures.map((figure) => (
+                  <figure class="mt-6">
+                    <img
+                      src={url(figure.src)}
+                      alt={figure.alt}
+                      width={figure.width}
+                      height={figure.height}
+                      loading="lazy"
+                      decoding="async"
+                      class="h-auto w-full rounded-lg border border-line bg-white"
+                    />
+                    {figure.caption && <figcaption class="mt-2 text-[0.95rem] text-muted">{figure.caption}</figcaption>}
+                  </figure>
+                ))}
+              </section>
+            )
+          }
+          {
+            !fm.showFigures && (
+              <Todo text="TODO(T1): figure slots (predicted vs true waveform, overlap before/after, model comparison table) stay hidden until Prof. Kashyap confirms they can be public. Then set showFigures: true in content/research.md." />
+            )
+          }
+        </div>
+      </div>
+    </article>
+  </main>
+
+  <Footer />
+</Base>

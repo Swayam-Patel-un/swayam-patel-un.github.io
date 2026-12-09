@@ -1,0 +1,38 @@
+---
+// Decorative divider: the chirp line, blue during the inspiral and warming to
+// orange at the merger. It draws itself once on load (static for visitors who
+// turn off motion). Hidden from screen readers; not research data.
+import { chirpPath } from '../lib/waveform.js';
+
+interface Props {
+  class?: string;
+  id?: string; // must be unique on the page (used for the colour gradient)
+}
+const { class: className, id = 'waveform' } = Astro.props;
+const { d, W, H, tMerge } = chirpPath();
+const gradientId = `${id}-stroke`;
+---
+
+<svg
+  class:list={['waveform-reveal block h-10 w-full', className]}
+  viewBox={`0 0 ${W} ${H}`}
+  preserveAspectRatio="none"
+  aria-hidden="true"
+  focusable="false"
+>
+  <defs>
+    <linearGradient id={gradientId} gradientUnits="userSpaceOnUse" x1="0" y1="0" x2={W} y2="0">
+      <stop offset="0" style="stop-color: var(--accent); stop-opacity: 0.4"></stop>
+      <stop offset="0.6" style="stop-color: var(--accent); stop-opacity: 0.85"></stop>
+      <stop offset={tMerge - 0.03} style="stop-color: var(--warm); stop-opacity: 1"></stop>
+      <stop offset="1" style="stop-color: var(--warm); stop-opacity: 0.35"></stop>
+    </linearGradient>
+  </defs>
+  <path
+    d={d}
+    fill="none"
+    stroke={`url(#${gradientId})`}
+    stroke-width="1.4"
+    stroke-linejoin="round"
+    vector-effect="non-scaling-stroke"></path>
+</svg>

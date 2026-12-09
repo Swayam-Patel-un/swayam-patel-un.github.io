@@ -1,0 +1,122 @@
+---
+// One page per project (/projects/<slug>/). The home-page cards open these
+// first; each page then links on to the code on GitHub. All copy comes from
+// `projects` in content/site.yaml.
+import Base from '../../layouts/Base.astro';
+import ThemeToggle from '../../components/ThemeToggle.astro';
+import Footer from '../../components/Footer.astro';
+import Icon from '../../components/Icon.astro';
+import Todo from '../../components/Todo.astro';
+import { site, url, isTodo } from '../../lib/content.js';
+
+export function getStaticPaths() {
+  return site.projects.map((project, index) => ({
+    params: { slug: project.slug },
+    props: {
+      project,
+      prev: site.projects[index - 1],
+      next: site.projects[index + 1],
+    },
+  }));
+}
+
+const { project, prev, next } = Astro.props;
+// Shown under the button, so readers can see where the link goes
+// (e.g. a team repository that lives in a teammate's account).
+const repoPath = project.repo
+  .replace(/^https?:\/\/(www\.)?/, '')
+  .replace(/\.git$/, '')
+  .split('/')
+  .slice(0, 3)
+  .join('/');
+---
+
+<Base title={`${project.title} · ${site.person.name}`} description={project.summary}>
+  <header class="no-print flex items-center justify-between gap-4 py-6 sm:py-8">
+    <a href={url('#projects')} class="font-semibold text-fg no-underline hover:text-accent">
+      <span aria-hidden="true" class="mr-1.5">←</span>{site.person.name}
+    </a>
+    <ThemeToggle />
+  </header>
+
+  <main id="main" class="max-w-[46rem]">
+    <article>
+      <header class="border-b border-line pt-6 pb-8 sm:pt-10 sm:pb-10">
+        <p class="section-title mb-0 flex flex-wrap items-center gap-x-3 gap-y-1">
+          <span>Project · {project.date}</span>
+          {project.team && <span class="badge tracking-normal normal-case">Team project</span>}
+        </p>
+        <h1
+          class="mt-4 font-serif text-[2rem] leading-[1.12] font-semibold tracking-tight sm:text-[2.6rem]"
+          style={`view-transition-name: project-${project.slug}`}
+        >
+          {project.title}
+        </h1>
+        {
+          project.result && (
+            <p class="mt-6 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+              <span class="metric text-[1.75rem] text-accent sm:text-[2rem]">{project.result.value}</span>
+              <span class="text-[0.95rem] text-muted">{project.result.label}</span>
+            </p>
+          )
+        }
+      </header>
+
+      <section aria-labelledby="details-title" class="pt-8">
+        <h2 id="details-title" class="section-title">Details</h2>
+        <ul class="list-disc space-y-2 pl-5 marker:text-muted">
+          {project.points.map((point) => <li>{point}</li>)}
+        </ul>
+        {
+          project.teamNote &&
+            (isTodo(project.teamNote) ? (
+              <Todo text={project.teamNote} />
+            ) : (
+              <p class="mt-4 text-[0.95rem] text-muted">{project.teamNote}</p>
+            ))
+        }
+
+        <h2 class="section-title mt-10">Methods and tools</h2>
+        <ul class="flex flex-wrap gap-2" aria-label="Methods and tools">
+          {project.tags.map((tag) => <li class="tag">{tag}</li>)}
+        </ul>
+      </section>
+
+      <section aria-labelledby="code-title" class="mt-10">
+        <h2 id="code-title" class="section-title">Code</h2>
+        <a class="pill" href={project.repo} rel="noopener">
+          <Icon name="github" />
+          View the code on GitHub <span aria-hidden="true">↗</span>
+        </a>
+        <p class="mt-2 text-sm break-words text-muted">{repoPath}</p>
+      </section>
+    </article>
+
+    <nav aria-label="More projects" class="no-print mt-14 grid gap-4 border-t border-line pt-6 text-[0.95rem] sm:grid-cols-2">
+      {
+        prev && (
+          <div>
+            <a href={url(`projects/${prev.slug}/`)} class="no-underline">
+              <span class="block text-xs font-semibold tracking-[0.12em] text-muted uppercase">← Previous</span>
+              <span class="underline decoration-1 underline-offset-[0.2em]">{prev.title}</span>
+            </a>
+          </div>
+        )
+      }
+      <div class="sm:col-start-2 sm:text-right">
+        {
+          next ? (
+            <a href={url(`projects/${next.slug}/`)} class="no-underline">
+              <span class="block text-xs font-semibold tracking-[0.12em] text-muted uppercase">Next →</span>
+              <span class="underline decoration-1 underline-offset-[0.2em]">{next.title}</span>
+            </a>
+          ) : (
+            <a href={url('#projects')}>All projects</a>
+          )
+        }
+      </div>
+    </nav>
+  </main>
+
+  <Footer />
+</Base>

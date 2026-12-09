@@ -1,0 +1,9 @@
+---
+// An amber note for Swayam. Shown by `npm run dev`; renders nothing in builds.
+interface Props {
+  text: string;
+}
+const { text } = Astro.props;
+---
+
+{import.meta.env.DEV && <span class="todo" role="note">{text}</span>}

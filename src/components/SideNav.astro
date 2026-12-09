@@ -1,0 +1,63 @@
+---
+// Vertical in-page menu. The line next to the section you are reading grows
+// (a small script watches the scroll position). Without JS it is a plain
+// list of jump links.
+interface Props {
+  items: { id: string; label: string }[];
+  label: string;
+  class?: string;
+}
+const { items, label, class: className } = Astro.props;
+---
+
+<nav class:list={['sidenav', className]} aria-label={label} data-scrollspy>
+  <ul>
+    {
+      items.map((item) => (
+        <li>
+          <a href={`#${item.id}`}>
+            <span class="sidenav-line" aria-hidden="true" />
+            <span class="sidenav-label">{item.label}</span>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</nav>
+
+<script>
+  for (const nav of document.querySelectorAll('[data-scrollspy]')) {
+    const links = [...nav.querySelectorAll('a[href^="#"]')];
+    const targets = links
+      .map((link) => document.getElementById(decodeURIComponent(link.hash.slice(1))))
+      .filter(Boolean);
+    if (targets.length === 0) continue;
+
+    const setActive = (id) => {
+      for (const link of links) {
+        if (link.hash === `#${id}`) link.setAttribute('aria-current', 'location');
+        else link.removeAttribute('aria-current');
+      }
+    };
+
+    // A section counts as "current" while it crosses a band near the top of the screen.
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const hit = entries.find((entry) => entry.isIntersecting);
+        if (hit) setActive(hit.target.id);
+      },
+      { rootMargin: '-15% 0px -75% 0px' },
+    );
+    targets.forEach((target) => observer.observe(target));
+
+    // At the very bottom, the last item may never reach the band: select it anyway.
+    addEventListener(
+      'scroll',
+      () => {
+        const atBottom = innerHeight + scrollY >= document.documentElement.scrollHeight - 4;
+        if (atBottom) setActive(targets[targets.length - 1].id);
+      },
+      { passive: true },
+    );
+  }
+</script>

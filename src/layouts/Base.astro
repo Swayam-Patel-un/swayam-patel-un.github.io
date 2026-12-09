@@ -1,0 +1,87 @@
+---
+// Page shell: <head> (SEO, theme), skip link and the centred container.
+// Each page builds its own layout inside it.
+import '../styles/global.css';
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
+import { site, url } from '../lib/content.js';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const { title = site.meta.title, description = site.meta.description } = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+
+// Preview image shown when the link is shared (made by `npm run og`).
+const hasOgImage = existsSync(join(process.cwd(), 'public', 'og.png'));
+const ogImage = new URL(url('og.png'), Astro.site).href;
+const ogAlt = `${site.person.name}: ${site.person.headline}`;
+
+// schema.org/Person, so search engines connect the site to the profiles.
+const person = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: site.person.fullName,
+  alternateName: site.person.name,
+  url: new URL(url(), Astro.site).href,
+  description: site.person.headline,
+  alumniOf: { '@type': 'CollegeOrUniversity', name: 'Indian Institute of Technology Bombay' },
+  sameAs: [site.links.github, site.links.linkedin, site.links.scholar].filter(Boolean),
+};
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" type="image/svg+xml" href={url('favicon.svg')} />
+    <link rel="sitemap" href={url('sitemap-index.xml')} />
+    <meta name="theme-color" content="#e9f0fb" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#13254a" media="(prefers-color-scheme: dark)" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    {
+      hasOgImage && (
+        <>
+          <meta property="og:image" content={ogImage} />
+          <meta property="og:image:width" content="1200" />
+          <meta property="og:image:height" content="630" />
+          <meta property="og:image:alt" content={ogAlt} />
+          <meta name="twitter:image" content={ogImage} />
+        </>
+      )
+    }
+    <meta name="twitter:card" content={hasOgImage ? 'summary_large_image' : 'summary'} />
+
+    <script type="application/ld+json" set:html={JSON.stringify(person)} />
+
+    <!-- Apply a saved light/dark choice before the page paints (avoids a flash). -->
+    <script is:inline>
+      {
+        try {
+          const saved = localStorage.getItem('theme');
+          if (saved === 'light' || saved === 'dark') document.documentElement.dataset.theme = saved;
+        } catch {}
+      }
+    </script>
+  </head>
+  <body class="min-h-screen font-sans text-fg">
+    <a
+      href="#main"
+      class="sr-only rounded-md bg-bg px-3 py-2 text-fg focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:z-50"
+      >Skip to content</a
+    >
+    <div class="mx-auto max-w-[76rem] px-5 sm:px-10 lg:px-16">
+      <slot />
+    </div>
+  </body>
+</html>
