@@ -40,38 +40,41 @@ links:
 # ── At a glance: the strip of key numbers under the intro ───────────────────
 # Each item links to its section. Same facts as the cards below.
 highlights:
-  - value: "0.05 → 0.70+"
-    label: "Waveform overlap"
+  - value: "≈ 0.75"
+    label: "Best mean test overlap"
     context: "BNS surrogates · thesis"
     href: "#research"
-  - value: "3–6×"
-    label: "Kernel speedups"
+  - value: "14"
+    label: "Surrogate architectures benchmarked"
+    context: "Tuned with Optuna · thesis"
+    href: "#research"
+  - value: "89.7%"
+    label: "Test accuracy"
     context: "DL framework from scratch"
-    href: "#projects"
-  - value: "0.1618"
-    label: "BLEU-4 on RSICD"
-    context: "Image captioning"
     href: "#projects"
 
 # ── 1. Research (the most important block on the page) ──────────────────────
+# Source of truth: btp-facts.txt and the CV. The thesis is unpublished: no new
+# numbers beyond 224 simulations, 14 surrogates and the two overlaps below.
 research:
   title: "Machine Learning for Binary Neutron Star Gravitational Waveforms"
   meta: "Bachelor's thesis project · Jan 2026 – present"
   guide: "Guide: Prof. Rahul Kashyap, Dept. of Physics, IIT Bombay"
   summary: >-
-    I built a pipeline from raw HDF5 files to mathematically decomposed
-    waveforms, and compared several deep learning surrogates, including neural
-    operators (FNO and DeepONet). I identified phase dephasing as the main
-    bottleneck, adapted dual time grids and Fourier positional encodings from
-    the literature, and tuned the models with Optuna.
+    I built a pipeline for the post-merger signal of 224 CoRe
+    numerical-relativity simulations, aligning every waveform at merger and
+    fixing its phase there. I then benchmarked 14 surrogate architectures,
+    including FNO, DeepONet, LSTM/TCN, transformers and an SVD-based model,
+    each tuned with Optuna.
   result:
-    value: "0.05 → over 0.70"
-    label: "waveform overlap (1.0 is a perfect match)"
-  tags: ["FNO", "DeepONet", "Optuna"]
-  status: "Manuscript in preparation"
+    value: "≈ 0.75"
+    label: "best mean test overlap on a mass-scaled time axis, versus a collapse to ≈ 0.05 on a physical time axis (1 is a perfect match)"
+  tags: ["FNO", "DeepONet", "LSTM / TCN", "Transformer", "Optuna"]
+  status: "Manuscript in preparation. All results are being recomputed for the manuscript after a pipeline audit."
   cta: "Read the research overview →"
 
 # ── 2. Work ──────────────────────────────────────────────────────────────────
+# The card opens /work/. No client names and no percentages, ever.
 industry:
   title: "Retrieval pipeline for financial metrics in annual reports"
   role: "Analyst"
@@ -90,36 +93,78 @@ industry:
     - "Hybrid retrieval: embedding-based semantic search combined with lexical search and multi-hop retrieval."
     - "Also: a credit-risk modelling capstone on mock bureau data during training, and AI-assistant training material used to train staff at a fintech lending client."
   tags: ["RAG", "Hybrid retrieval"]
+  cta: "How the pipeline works →"
+  diagram:
+    kind: "Schematic · generic, no client data"
+    label: "Retrieval pipeline, in six steps"
+    steps:
+      - title: "Parse"
+        detail: "Each annual report is parsed into a document map."
+      - title: "Chunk and index"
+        detail: "The document map is split into chunks, and each chunk is indexed."
+      - title: "Concept atomization"
+        detail: "Each chunk is broken into smaller, self-contained concepts."
+      - title: "Semantic + lexical search"
+        detail: "Embedding search finds passages with the same meaning; lexical search finds exact names."
+        key: true
+      - title: "Multi-hop retrieval"
+        detail: "Follow-up lookups gather evidence that is spread over several places."
+      - title: "LLM with evidence"
+        detail: "The LLM reads the retrieved evidence and returns the metric."
+    caption: >-
+      A generic sketch of the pipeline, with no client data. Semantic search
+      catches paraphrases and lexical search catches exact names, so the two
+      cover each other's gaps. Multi-hop retrieval collects evidence that sits
+      in different parts of a report. The pipeline is built to cope with
+      duplicate names and broken tables in the parsed reports.
 
 # ── 3. Selected projects (in this order) ────────────────────────────────────
-# Each card opens its own page at /projects/<slug>/ (summary, details, result,
+# Source of truth: other-projects-facts.txt and the CV.
+# Each card opens its own page at /projects/<slug>/ (details, result, diagram,
 # tags), which then links to the code on GitHub.
 projects:
   - slug: "dl-framework"
     title: "Deep learning framework from scratch"
-    date: "Jan 2026"
+    date: "Feb 2026"
     featured: true # The strongest proof of low-level engineering.
     team: true
-    teamNote: "TODO(T6): team size and your role on this project."
+    teamNote: "Team project with Dattaraj Salunkhe."
     summary: >-
       Tensors, autodiff, CNN layers, SGD/Adam and cross-entropy, written without
-      PyTorch or TensorFlow. C++/OpenMP convolution and matmul kernels; training
-      on up to 60,000 images.
+      PyTorch or TensorFlow, with matmul, im2col convolution, max-pool and loss
+      kernels in C++ with OpenMP, bound to Python via pybind11.
     points:
       - "Tensors, autodiff, CNN layers, SGD/Adam and cross-entropy loss, built without PyTorch or TensorFlow."
-      - "Convolution and matmul kernels written in C++ with OpenMP, giving 3–6× speedups."
-      - "Dataset caching and preprocessing for end-to-end training on up to 60,000 images."
+      - "Matmul, im2col convolution, max-pool and loss kernels written in C++ with OpenMP and bound to Python via pybind11."
+      - "Trained end to end on a 60,000-image, 10-class dataset, reaching 89.7% test accuracy."
     result:
-      value: "3–6×"
-      label: "speedups from the C++/OpenMP kernels"
-    tags: ["C++", "OpenMP", "Python"]
+      value: "89.7%"
+      label: "test accuracy on a 60,000-image, 10-class dataset"
+    tags: ["C++", "OpenMP", "pybind11", "Python"]
     repo: "https://github.com/dattaraj369/GNR638_Group31_A1/tree/main/Assignment%201"
+    diagram:
+      kind: "Schematic"
+      label: "How the framework fits together, in four steps"
+      steps:
+        - title: "Tensor"
+          detail: "Python arrays that remember which operation produced them."
+        - title: "Autodiff graph"
+          detail: "Those links form a graph; the backward pass walks it in reverse with the chain rule."
+        - title: "C++ / OpenMP kernels"
+          detail: "Matmul, im2col convolution, max-pool and loss run in C++, parallelised with OpenMP, called through pybind11."
+          key: true
+        - title: "Training loop"
+          detail: "Forward pass, cross-entropy loss, backward pass, then an SGD or Adam step, repeated for every batch."
+      caption: >-
+        Python holds the model and the gradient bookkeeping, and the heavy
+        array work is handed to C++. Writing each piece by hand, from the
+        gradient of a convolution to the Adam update, is the point of the
+        project: nothing comes from PyTorch or TensorFlow.
 
   - slug: "mcq-solver"
     title: "Multimodal MCQ solver"
     date: "Apr 2026"
     team: true
-    teamNote: "TODO(T6): team size and your role on this project."
     summary: >-
       An offline solver in which Qwen2-VL-7B-Instruct reads image-based
       multiple-choice questions and works through them with chain-of-thought
@@ -130,36 +175,55 @@ projects:
       - "Memory-aware image resolution scaling and Flash Attention 2 keep inference memory-efficient."
     tags: ["Qwen2-VL-7B-Instruct", "Chain-of-thought", "Flash Attention 2"]
     repo: "https://github.com/Swayam-Patel-un/GNR638_Group31_Project"
+    diagram:
+      kind: "Schematic"
+      label: "How the solver answers a question, in four steps"
+      steps:
+        - title: "Image MCQ"
+          detail: "The question and its four options arrive only as an image."
+        - title: "Qwen2-VL-7B-Instruct"
+          detail: "Runs offline. Image resolution is scaled to the GPU's memory, with Flash Attention 2 when available."
+          key: true
+        - title: "Chain of thought"
+          detail: "The prompt asks for step-by-step reasoning against a built-in formula sheet."
+        - title: "Answer"
+          detail: "The final \"ANSWER: X\" line is parsed into one of the four options."
+      caption: >-
+        The solver is zero-shot: there is no training or fine-tuning, only the
+        model and the prompt. Reading the question straight from the image
+        avoids a separate OCR step. The test questions came without an answer
+        key, so we report no accuracy.
 
   - slug: "image-captioning"
     title: "Image caption generation on RSICD"
     date: "Aug 2025"
     summary: >-
-      CNN-LSTM and Transformer captioning models. Feature caching cut processing
-      for 8K images to 99 s. Error analysis found a 16.22% out-of-vocabulary rate
-      and a caption-length mismatch.
+      CNN-LSTM and Transformer captioning models on cached, frozen ResNet-18
+      features. Error analysis found 16.22% of validation word types unseen in
+      training, and over-long captions.
     points:
-      - "CNN-LSTM and Transformer captioning models, reaching BLEU-4 of 0.1618 on RSICD."
-      - "A feature-caching pipeline that cut processing of 8K images to 99 seconds."
-      - "Error analysis across data slices, which found a 16.22% out-of-vocabulary rate and caption-length mismatch trends."
+      - "CNN-LSTM and Transformer captioning models on RSICD, reaching a BLEU-4 of about 0.15."
+      - "Cached frozen ResNet-18 features for all 10,921 images in 99 s."
+      - "Error analysis across data slices: 16.22% of validation word types unseen in training, and over-long captions."
     result:
-      value: "0.1618"
+      value: "≈ 0.15"
       label: "BLEU-4 on RSICD"
-    tags: ["CNN-LSTM", "Transformer", "Error analysis"]
+    tags: ["CNN-LSTM", "Transformer", "ResNet-18", "Error analysis"]
     repo: "https://github.com/Swayam-Patel-un/Image-Caption-Generation"
 
   - slug: "dark-energy-mcmc"
     title: "Bayesian constraints on dark energy models"
     date: "Dec 2023"
     summary: >-
-      Constrained the ΛCDM and XCDM models with Hubble parameter H(z) and BAO
-      data, using emcee MCMC and χ² minimisation.
+      Constrained flat and non-flat ΛCDM and XCDM models with 31 H(z) and 11 BAO
+      measurements, using χ² minimisation and emcee MCMC.
     points:
-      - "Constrained ΛCDM and XCDM parameters from Hubble parameter H(z) and BAO data."
-      - "MCMC sampling with emcee and χ² minimisation, with parameter errors of 1.27–5.81%."
+      - "Flat and non-flat ΛCDM and XCDM models, constrained with 31 H(z) and 11 BAO measurements."
+      - "χ² minimisation, then MCMC sampling with emcee (200 walkers)."
+      - "Flat ΛCDM from H(z) + BAO: H₀ = 68.5 ± 0.9 km/s/Mpc (1.3%)."
     result:
-      value: "1.27–5.81%"
-      label: "parameter errors"
+      value: "H₀ = 68.5 ± 0.9"
+      label: "km/s/Mpc (1.3%) for flat ΛCDM from H(z) + BAO"
     tags: ["MCMC", "emcee", "Cosmology"]
     repo: "https://github.com/Swayam-Patel-un/Optimal-Parameter-Constraints-on-Dark-Energy-Models"
 

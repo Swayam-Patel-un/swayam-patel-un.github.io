@@ -1,0 +1,26 @@
+---
+// A pipeline drawn as numbered boxes with arrows. Plain HTML text, so it stays
+// readable at any width: a vertical stack on phones, a row once the figure is
+// wide enough for its number of steps (see .flow in global.css).
+interface Props {
+  steps: { title: string; detail?: string; key?: boolean }[];
+  label: string; // read out by screen readers, e.g. "Retrieval pipeline, in six steps"
+}
+const { steps, label } = Astro.props;
+---
+
+<div class:list={['flow', `flow-n${steps.length}`]}>
+  <ol class="flow-steps" aria-label={label}>
+    {
+      steps.map((step, i) => (
+        <li class:list={['flow-step', step.key && 'flow-step-key']}>
+          <span class="flow-num" aria-hidden="true">
+            {i + 1}
+          </span>
+          <span class="flow-title">{step.title}</span>
+          {step.detail && <span class="flow-detail">{step.detail}</span>}
+        </li>
+      ))
+    }
+  </ol>
+</div>

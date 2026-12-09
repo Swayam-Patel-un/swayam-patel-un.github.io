@@ -1,0 +1,19 @@
+---
+// Frame for every diagram: the drawing, then a small label saying what kind of
+// figure it is ("Schematic", "Illustrative · synthetic signals"), then the
+// 2–4 sentence explanation.
+interface Props {
+  kind: string;
+  caption?: string;
+  class?: string;
+}
+const { kind, caption, class: className } = Astro.props;
+---
+
+<figure class:list={['diagram', className]}>
+  <div class="diagram-body"><slot /></div>
+  <figcaption class="diagram-caption">
+    <span class="diagram-kind">{kind}</span>
+    {caption && <span class="block">{caption}</span>}
+  </figcaption>
+</figure>

@@ -26,6 +26,7 @@
   --grain-opacity: 0.035;
   --todo-fg: #7a4d00;
   --todo-bg: #fff6d6;
+  --panel: #ffffff; /* solid fill for diagram boxes */
 }
 
 @media (prefers-color-scheme: dark) {
@@ -46,6 +47,7 @@
     --grain-opacity: 0.05;
     --todo-fg: #f2c46d;
     --todo-bg: #2a2110;
+    --panel: #101b33;
   }
 }
 
@@ -66,6 +68,7 @@
   --grain-opacity: 0.05;
   --todo-fg: #f2c46d;
   --todo-bg: #2a2110;
+  --panel: #101b33;
 }
 
 @theme inline {
@@ -395,6 +398,243 @@
     color: var(--todo-fg);
   }
 
+  /* ── Diagrams (src/components/diagrams/) ─────────────────────────────────
+     All colours come from the tokens above, so light, dark and print work.
+     Accent = the key step; orange = one "cut"/merger marker per drawing. */
+  .diagram {
+    margin: 2rem 0 0;
+  }
+
+  .diagram-caption {
+    margin-top: 1rem;
+    max-width: 68ch;
+    font-size: 0.95rem;
+    line-height: 1.55;
+    color: var(--muted);
+  }
+
+  .diagram-kind {
+    display: block;
+    margin-bottom: 0.3rem;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+
+  /* Pipelines: vertical on narrow screens, a row once there is room. */
+  .flow {
+    container-type: inline-size;
+  }
+
+  .flow-steps {
+    display: grid;
+    gap: 1.75rem;
+  }
+
+  .flow-step {
+    position: relative;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: 0.7rem;
+    row-gap: 0.15rem;
+    border: 1px solid var(--line);
+    border-radius: 0.75rem;
+    background: var(--panel);
+    padding: 0.7rem 0.9rem;
+  }
+
+  .flow-step-key {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 35%, transparent);
+  }
+
+  .flow-num {
+    grid-row: span 2;
+    display: inline-flex;
+    width: 1.5rem;
+    height: 1.5rem;
+    align-items: center;
+    justify-content: center;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--accent) 13%, transparent);
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--accent);
+  }
+
+  .flow-title {
+    font-size: 0.98rem;
+    font-weight: 650;
+    line-height: 1.35;
+    color: var(--fg);
+  }
+
+  .flow-detail {
+    grid-column: 2;
+    font-size: 0.875rem;
+    line-height: 1.45;
+    color: var(--muted);
+  }
+
+  .flow-step:not(:last-child)::after {
+    content: "↓";
+    position: absolute;
+    top: calc(100% + 0.2rem);
+    left: 1.3rem;
+    font-size: 1rem;
+    line-height: 1.3rem;
+    color: var(--muted);
+  }
+
+  @container (min-width: 38rem) {
+    .flow-n4 .flow-steps {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  @container (min-width: 46rem) {
+    .flow-n5 .flow-steps {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+  }
+
+  @container (min-width: 56rem) {
+    .flow-n6 .flow-steps {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+  }
+
+  @container (min-width: 38rem) {
+    .flow-n4 .flow-step,
+    .flow-n5 .flow-step,
+    .flow-n6 .flow-step {
+      grid-template-columns: minmax(0, 1fr);
+      align-content: start;
+    }
+
+    .flow-n4 .flow-num,
+    .flow-n5 .flow-num,
+    .flow-n6 .flow-num {
+      grid-row: auto;
+      margin-bottom: 0.3rem;
+    }
+
+    .flow-n4 .flow-detail,
+    .flow-n5 .flow-detail,
+    .flow-n6 .flow-detail {
+      grid-column: 1;
+    }
+
+    .flow-n4 .flow-step:not(:last-child)::after,
+    .flow-n5 .flow-step:not(:last-child)::after,
+    .flow-n6 .flow-step:not(:last-child)::after {
+      content: "→";
+      top: 50%;
+      left: 100%;
+      width: 1.75rem;
+      transform: translateY(-50%);
+      text-align: center;
+    }
+  }
+
+  /* Inline SVG schematics. */
+  .dg {
+    height: auto;
+    overflow: visible;
+    font-family: inherit;
+  }
+
+  .dg-box {
+    fill: var(--panel);
+    stroke: var(--line);
+    stroke-width: 1.2;
+  }
+
+  .dg-key {
+    stroke: var(--accent);
+    stroke-width: 1.6;
+  }
+
+  .dg-heading {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    fill: var(--muted);
+  }
+
+  .dg-text {
+    font-size: 15px;
+    font-weight: 600;
+    fill: var(--fg);
+  }
+
+  .dg-sub {
+    font-size: 13px;
+    fill: var(--muted);
+  }
+
+  .dg-tag {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    fill: var(--muted);
+  }
+
+  .dg-line {
+    fill: none;
+    stroke: var(--muted);
+    stroke-width: 1.4;
+  }
+
+  .dg-head,
+  .dg-cell {
+    fill: var(--accent);
+  }
+
+  .dg-head {
+    fill: var(--muted);
+  }
+
+  .dg-dropped {
+    fill: var(--line);
+  }
+
+  .dg-cut {
+    fill: none;
+    stroke: var(--warm);
+    stroke-width: 1.5;
+    stroke-dasharray: 4 3;
+  }
+
+  .dg-sub.dg-warm {
+    fill: var(--warm);
+  }
+
+  .dg-axis {
+    stroke: var(--line);
+    stroke-width: 1;
+  }
+
+  .dg-true,
+  .dg-pred {
+    fill: none;
+    stroke-linejoin: round;
+  }
+
+  .dg-true {
+    stroke: var(--fg);
+    stroke-opacity: 0.4;
+    stroke-width: 2.8;
+  }
+
+  .dg-pred {
+    stroke: var(--accent);
+    stroke-width: 1.5;
+  }
+
   /* Long-form text on the research page. */
   .prose {
     max-width: 68ch;
@@ -467,6 +707,7 @@
     --line: #999 !important;
     --accent: #000 !important;
     --warm: #000 !important;
+    --panel: #fff !important;
   }
 
   html {

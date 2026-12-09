@@ -76,11 +76,14 @@ const sections = [
       <Section id="work" title="Work">
         <Card
           title={industry.title}
+          href={url('work/')}
+          transitionName="work-title"
           meta={`${industry.role} · ${industry.org}, ${industry.place} · ${industry.dates}`}
           summary={industry.summary}
           result={industry.result}
           points={industry.points}
           tags={industry.tags}
+          cta={{ label: industry.cta, href: url('work/') }}
         />
       </Section>
 

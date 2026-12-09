@@ -1,0 +1,46 @@
+---
+// Illustrative only: why waveforms are aligned at merger and their phase fixed
+// there. Synthetic signals from src/lib/diagrams.js, not research data.
+import { signalPath } from '../../lib/diagrams.js';
+
+const W = 360;
+const tm = 0.36; // merger of the "true" signal, as a fraction of the width
+const top = { x: 0, y: 54, w: W, h: 84 };
+const bottom = { x: 0, y: 186, w: W, h: 84 };
+
+const trueTop = signalPath(top, { tm });
+const predTop = signalPath(top, { tm: tm + 0.07, phi0: 2.3, amp: 0.9, fpost: 1.04 });
+const trueBottom = signalPath(bottom, { tm });
+const predBottom = signalPath(bottom, { tm, phi0: 0, amp: 0.92, fpost: 1.012 });
+const mergerX = tm * W;
+---
+
+<svg class="dg mx-auto w-full max-w-[36rem]" viewBox="0 0 360 300" role="img" aria-labelledby="dg-al-title dg-al-desc">
+  <title id="dg-al-title">Illustrative: aligning waveforms at merger</title>
+  <desc id="dg-al-desc">
+    Two synthetic waveforms, labelled true and predicted. In the top panel the predicted one is offset in time and
+    phase, so its peaks fall against the true troughs. In the bottom panel both are aligned at the merger, with the
+    phase set to zero there, and the two curves lie almost on top of each other.
+  </desc>
+
+  <!-- legend -->
+  <path d="M2 12H26" class="dg-true"></path>
+  <text x="32" y="16" class="dg-sub">true</text>
+  <path d="M74 12H98" class="dg-pred"></path>
+  <text x="104" y="16" class="dg-sub">predicted</text>
+  <text x="358" y="16" class="dg-tag" text-anchor="end">ILLUSTRATIVE</text>
+
+  <!-- before -->
+  <text x="2" y="44" class="dg-text">Before: offset in time and phase</text>
+  <path d={`M0 ${top.y + top.h / 2}H${W}`} class="dg-axis"></path>
+  <path d={trueTop} class="dg-true"></path>
+  <path d={predTop} class="dg-pred"></path>
+
+  <!-- after -->
+  <text x="2" y="176" class="dg-text">After: aligned at merger, phase fixed there</text>
+  <path d={`M0 ${bottom.y + bottom.h / 2}H${W}`} class="dg-axis"></path>
+  <path d={`M${mergerX} ${bottom.y - 2}V${bottom.y + bottom.h + 4}`} class="dg-cut"></path>
+  <path d={trueBottom} class="dg-true"></path>
+  <path d={predBottom} class="dg-pred"></path>
+  <text x={mergerX + 6} y={bottom.y + bottom.h + 14} class="dg-sub dg-warm">merger: t = 0, phase = 0</text>
+</svg>

@@ -6,11 +6,27 @@ import ThemeToggle from '../../components/ThemeToggle.astro';
 import Footer from '../../components/Footer.astro';
 import Todo from '../../components/Todo.astro';
 import { site, url } from '../../lib/content.js';
-import { frontmatter as fm, Content, getHeadings } from '../../../content/research.md';
+import Figure from '../../components/diagrams/Figure.astro';
+import Flow from '../../components/diagrams/Flow.astro';
+import Operators from '../../components/diagrams/Operators.astro';
+import Alignment from '../../components/diagrams/Alignment.astro';
+import { frontmatter as fm } from '../../../content/research.md';
 
-const toc = getHeadings()
-  .filter((heading) => heading.depth === 2)
-  .map((heading) => ({ id: heading.slug, label: heading.text }));
+// The body: one Markdown file per section in content/research/, in file-name
+// order. Each file's frontmatter gives the heading and, optionally, a diagram.
+const modules = import.meta.glob('../../../content/research/*.md', { eager: true });
+const slugify = (text) =>
+  text
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');
+const sections = Object.keys(modules)
+  .sort()
+  .map((key) => {
+    const { frontmatter, Content } = modules[key];
+    return { ...frontmatter, id: slugify(frontmatter.title), Content };
+  });
+const toc = sections.map((section) => ({ id: section.id, label: section.title }));
 const figures = fm.showFigures ? (fm.figures ?? []) : [];
 const extLinks = [
   fm.preprint && { label: 'Preprint (arXiv)', href: fm.preprint },
@@ -88,9 +104,23 @@ const extLinks = [
         </aside>
 
         <div>
-          <div class="prose">
-            <Content />
-          </div>
+          {
+            sections.map(({ Content, ...section }) => (
+              <section id={section.id} aria-labelledby={`${section.id}-title`} class="scroll-mt-8 not-first:mt-14">
+                <div class="prose">
+                  <h2 id={`${section.id}-title`}>{section.title}</h2>
+                  <Content />
+                </div>
+                {section.figure && (
+                  <Figure kind={section.figureKind} caption={section.caption} class="mb-4">
+                    {section.figure === 'flow' && <Flow steps={section.steps} label={section.figureLabel} />}
+                    {section.figure === 'operators' && <Operators />}
+                    {section.figure === 'alignment' && <Alignment />}
+                  </Figure>
+                )}
+              </section>
+            ))
+          }
 
           {
             figures.length > 0 && (

@@ -30,3 +30,9 @@ dist-ssr
 # Private briefs stay out of git; the site's own Markdown is tracked.
 !README.md
 !content/*.md
+!content/research/
+!content/research/*.md
+
+# Private fact sheets and drafts in the repo root (never published).
+/*.txt
+/CV.pdf

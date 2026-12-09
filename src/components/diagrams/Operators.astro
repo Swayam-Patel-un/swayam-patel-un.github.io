@@ -1,0 +1,150 @@
+---
+// Two schematics side by side (stacked on phones): a DeepONet and one FNO
+// (Fourier) layer. Structure follows btp-facts.txt §3; no sizes or numbers.
+// Colours come from the site tokens, so both themes work.
+const bars = [0.95, 0.8, 0.62, 0.5, 0.4, 0.33, 0.28, 0.24, 0.21, 0.18, 0.16, 0.14];
+const kept = 4;
+---
+
+<div class="grid items-start gap-8 sm:grid-cols-2">
+  <!-- DeepONet -->
+  <svg
+    class="dg mx-auto w-full max-w-[24rem]"
+    viewBox="0 0 340 372"
+    role="img"
+    aria-labelledby="dg-don-title dg-don-desc"
+  >
+    <title id="dg-don-title">DeepONet schematic</title>
+    <desc id="dg-don-desc">
+      The binary's parameters go into a branch net and time, as Fourier features, goes into a trunk net. Each net
+      outputs a vector; their dot product gives the waveform h-plus and h-cross at that time.
+    </desc>
+    <defs>
+      <marker id="dg-don-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+        <path d="M0 0L10 5L0 10z" class="dg-head"></path>
+      </marker>
+    </defs>
+    <text x="2" y="20" class="dg-heading">DeepONet</text>
+
+    <!-- arrows (drawn first, under the boxes) -->
+    <g class="dg-line" marker-end="url(#dg-don-arrow)">
+      <path d="M88 88V110"></path>
+      <path d="M252 88V110"></path>
+      <path d="M88 158V180"></path>
+      <path d="M252 158V180"></path>
+      <path d="M88 226L150 260"></path>
+      <path d="M252 226L190 260"></path>
+      <path d="M170 290V310"></path>
+    </g>
+
+    <!-- inputs -->
+    <rect x="13" y="36" width="150" height="52" rx="10" class="dg-box"></rect>
+    <text x="88" y="58" class="dg-text" text-anchor="middle">Parameters</text>
+    <text x="88" y="77" class="dg-sub" text-anchor="middle">q, Λ, masses</text>
+    <rect x="177" y="36" width="150" height="52" rx="10" class="dg-box"></rect>
+    <text x="252" y="58" class="dg-text" text-anchor="middle">Time t</text>
+    <text x="252" y="77" class="dg-sub" text-anchor="middle">as Fourier features</text>
+
+    <!-- nets -->
+    <rect x="13" y="112" width="150" height="46" rx="10" class="dg-box dg-key"></rect>
+    <text x="88" y="140" class="dg-text" text-anchor="middle">Branch net</text>
+    <rect x="177" y="112" width="150" height="46" rx="10" class="dg-box dg-key"></rect>
+    <text x="252" y="140" class="dg-text" text-anchor="middle">Trunk net</text>
+
+    <!-- output vectors -->
+    {
+      [30, 194].map((x0) =>
+        Array.from({ length: 6 }, (_, i) => (
+          <rect x={x0 + i * 20} y="184" width="16" height="16" rx="3" class="dg-cell" style={`opacity: ${0.35 + i * 0.12}`} />
+        )),
+      )
+    }
+    <text x="88" y="220" class="dg-sub" text-anchor="middle">b₁ … bₚ</text>
+    <text x="252" y="220" class="dg-sub" text-anchor="middle">t₁ … tₚ</text>
+
+    <!-- dot product -->
+    <circle cx="170" cy="270" r="19" class="dg-box dg-key"></circle>
+    <text x="170" y="276" class="dg-text" text-anchor="middle">Σ</text>
+    <text x="222" y="268" class="dg-sub">dot product</text>
+    <text x="222" y="285" class="dg-sub">Σₖ bₖ tₖ</text>
+
+    <!-- output -->
+    <rect x="70" y="312" width="200" height="52" rx="10" class="dg-box"></rect>
+    <text x="170" y="334" class="dg-text" text-anchor="middle">Waveform at time t</text>
+    <text x="170" y="353" class="dg-sub" text-anchor="middle">h₊(t), h×(t)</text>
+  </svg>
+
+  <!-- FNO layer -->
+  <svg
+    class="dg mx-auto w-full max-w-[24rem]"
+    viewBox="0 0 340 486"
+    role="img"
+    aria-labelledby="dg-fno-title dg-fno-desc"
+  >
+    <title id="dg-fno-title">Fourier Neural Operator layer schematic</title>
+    <desc id="dg-fno-desc">
+      The input goes through a fast Fourier transform, only the lowest-frequency modes are kept, they are multiplied by
+      learned weights, and an inverse FFT returns to time. A pointwise linear path runs alongside; the two are added and
+      passed through a GELU to the next layer.
+    </desc>
+    <defs>
+      <marker id="dg-fno-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+        <path d="M0 0L10 5L0 10z" class="dg-head"></path>
+      </marker>
+    </defs>
+    <text x="2" y="20" class="dg-heading">Fourier layer (FNO)</text>
+
+    <g class="dg-line" marker-end="url(#dg-fno-arrow)">
+      <path d="M118 78V102"></path>
+      <path d="M118 148V170"></path>
+      <path d="M118 244V266"></path>
+      <path d="M118 312V334"></path>
+      <path d="M280 78V208"></path>
+      <path d="M118 380V412H185"></path>
+      <path d="M280 270V412H215"></path>
+      <path d="M200 425V444"></path>
+    </g>
+
+    <rect x="20" y="34" width="300" height="44" rx="10" class="dg-box"></rect>
+    <text x="170" y="54" class="dg-text" text-anchor="middle">Input v(t)</text>
+    <text x="170" y="71" class="dg-sub" text-anchor="middle">features at each time step</text>
+
+    <rect x="20" y="104" width="196" height="44" rx="10" class="dg-box"></rect>
+    <text x="118" y="124" class="dg-text" text-anchor="middle">FFT</text>
+    <text x="118" y="141" class="dg-sub" text-anchor="middle">time → frequency</text>
+
+    <rect x="20" y="172" width="196" height="72" rx="10" class="dg-box dg-key"></rect>
+    <text x="118" y="193" class="dg-text" text-anchor="middle">Keep lowest modes</text>
+    {
+      bars.map((h, i) => (
+        <rect
+          x={34 + i * 14}
+          y={238 - h * 32}
+          width="10"
+          height={h * 32}
+          rx="1.5"
+          class={i < kept ? 'dg-cell' : 'dg-dropped'}
+        />
+      ))
+    }
+    <path d={`M${34 + kept * 14 - 2} 202V240`} class="dg-cut"></path>
+
+    <rect x="20" y="268" width="196" height="44" rx="10" class="dg-box"></rect>
+    <text x="118" y="288" class="dg-text" text-anchor="middle">× learned weights</text>
+    <text x="118" y="305" class="dg-sub" text-anchor="middle">one complex weight per mode</text>
+
+    <rect x="20" y="336" width="196" height="44" rx="10" class="dg-box"></rect>
+    <text x="118" y="356" class="dg-text" text-anchor="middle">Inverse FFT</text>
+    <text x="118" y="373" class="dg-sub" text-anchor="middle">frequency → time</text>
+
+    <rect x="240" y="210" width="80" height="60" rx="10" class="dg-box"></rect>
+    <text x="280" y="234" class="dg-text" text-anchor="middle">W</text>
+    <text x="280" y="254" class="dg-sub" text-anchor="middle">pointwise</text>
+
+    <circle cx="200" cy="412" r="13" class="dg-box"></circle>
+    <text x="200" y="417" class="dg-text" text-anchor="middle">+</text>
+
+    <rect x="110" y="446" width="180" height="34" rx="10" class="dg-box"></rect>
+    <text x="200" y="468" class="dg-sub" text-anchor="middle">GELU → next layer</text>
+  </svg>
+</div>

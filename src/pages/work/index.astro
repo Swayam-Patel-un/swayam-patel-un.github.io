@@ -1,0 +1,59 @@
+---
+// /work/: the FN Mathlogic retrieval work, with a generic pipeline diagram.
+// Copy comes from `industry` in content/site.yaml. No client names and no
+// percentages on this page.
+import Base from '../../layouts/Base.astro';
+import ThemeToggle from '../../components/ThemeToggle.astro';
+import Footer from '../../components/Footer.astro';
+import Figure from '../../components/diagrams/Figure.astro';
+import Flow from '../../components/diagrams/Flow.astro';
+import { site, url } from '../../lib/content.js';
+
+const work = site.industry;
+---
+
+<Base title={`${work.title} · ${site.person.name}`} description={work.summary}>
+  <header class="no-print flex items-center justify-between gap-4 py-6 sm:py-8">
+    <a href={url('#work')} class="font-semibold text-fg no-underline hover:text-accent">
+      <span aria-hidden="true" class="mr-1.5">←</span>{site.person.name}
+    </a>
+    <ThemeToggle />
+  </header>
+
+  <main id="main" class="max-w-[46rem]">
+    <article>
+      <header class="border-b border-line pt-6 pb-8 sm:pt-10 sm:pb-10">
+        <p class="section-title mb-0">Work · {work.role}, {work.org}, {work.place} · {work.dates}</p>
+        <h1 class="mt-4 font-serif text-[2rem] leading-[1.12] font-semibold tracking-tight sm:text-[2.6rem]" style="view-transition-name: work-title">
+          {work.title}
+        </h1>
+        <p class="mt-5">{work.summary}</p>
+      </header>
+
+      <section aria-labelledby="pipeline-title" class="pt-8">
+        <h2 id="pipeline-title" class="section-title">How the pipeline works</h2>
+        <Figure kind={work.diagram.kind} caption={work.diagram.caption} class="mt-0">
+          <Flow steps={work.diagram.steps} label={work.diagram.label} />
+        </Figure>
+      </section>
+
+      <section aria-labelledby="details-title" class="pt-10">
+        <h2 id="details-title" class="section-title">Details</h2>
+        <ul class="list-disc space-y-2 pl-5 marker:text-muted">
+          {work.points.map((point) => <li>{point}</li>)}
+        </ul>
+
+        <h2 class="section-title mt-10">Methods and tools</h2>
+        <ul class="flex flex-wrap gap-2" aria-label="Methods and tools">
+          {work.tags.map((tag) => <li class="tag">{tag}</li>)}
+        </ul>
+      </section>
+    </article>
+
+    <nav aria-label="More" class="no-print mt-14 border-t border-line pt-6 text-[0.95rem]">
+      <a href={url('#projects')}>Selected projects</a>
+    </nav>
+  </main>
+
+  <Footer />
+</Base>
